@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title> Taryfikator LSPD</title>
+made by mikson.072
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0A1E3A;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    details {
+      max-width: 600px;
+      margin: 10px auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+
+    summary {
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #eee;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .content {
+      padding: 15px;
+    }
+
+    label {
+      display: block;
+      margin: 6px 0;
+    }
+
+    button {
+      display: block;
+      margin: 30px auto 0 auto;
+      padding: 12px 25px;
+      cursor: pointer;
+      border: 1px solid #000;
+      background: #fff;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+    }
+
+    .modal-content {
+      background: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 420px;
+      text-align: left;
+      position: relative;
+    }
+
+    .modal-content h2 {
+      text-align: center;
+    }
+
+    .close {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    ul {
+      margin: 5px 0 10px 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Taryfikator LSPD</h1>
+
+  <!-- Kategorie -->
+  <form id="offenseForm">
+    <details>
+      <summary>🚗 Wykroczenia drogowe</summary>
+      <div class="content">
+        <label><input type="checkbox" name="offense" value="speed_city"> Przekroczenie prędkości w mieście</label>
+        <label><input type="checkbox" name="offense" value="red_light"> Przejazd na czerwonym świetle</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+        <label><input type="checkbox" name="offense" value="puste"> puste</label>
+      </div>
+    </details>
+
+    <details>
+      <summary>🔫 Przestępstwa kryminalne</summary>
+      <div class="content">
+        <label><input type="checkbox" name="offense" value="assault"> Napaść na funkcjonariusza</label>
+        <label><input type="checkbox" name="offense" value="robbery"> Napad na sklep/bank</label>
+        <label><input type="checkbox" name="offense" value="murder"> Zabójstwo</label>
+        <label><input type="checkbox" name="offense" value="threats"> Groźby przy użyciu broni</label>
+        <label><input type="checkbox" name="offense" value="escape"> Ucieczka przed policją</label>
+      </div>
+    </details>
+
+    <button type="button" onclick="showResult()">Gotowe</button>
+  </form>
+
+  <!-- Modal -->
+  <div id="resultModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">×</span>
+      <h2 id="modalTitle">Sugestia</h2>
+      <p><strong id="summaryLabel"></strong></p>
+      <div id="summaryOffenses"></div>
+      <p><strong>Proponowana kara:</strong></p>
+      <div id="summaryPenalty"></div>
+      <div style="text-align:center;">
+        <button onclick="closeModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const offenses = {
+      speed_city: { name: "Przekroczenie prędkości w mieście", fineMin: 2000, fineMax: 8000, extra: "Dopuszczalny błąd radaru - 10mil/h" },
+      red_light: { name: "Przejazd na czerwonym świetle", fineMin: 3000, fineMax: 7000, extra: "" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      puste: { name: "Puste", fineMin: 0000, fineMax: 0000, extra: "puste" },
+      assault: { name: "Napaść na funkcjonariusza", jailMin: 30, jailMax: 60, extra: "Konfiskata broni" },
+      robbery: { name: "Napad na sklep/bank", jailMin: 40, jailMax: 80, extra: "Konfiskata łupów" },
+      murder: { name: "Zabójstwo", jailMin: 60, jailMax: 120, fineMin: 5000, fineMax: 50000 },
+      threats: { name: "Groźby przy użyciu broni", fineMin: 5000, fineMax: 8000, extra: "Konfiskata licencji na broń" },
+      escape: { name: "Ucieczka przed policją", jailMin: 20, jailMax: 35 }
+    };
+
+    function showResult() {
+      const selected = document.querySelectorAll('input[name="offense"]:checked');
+      if (selected.length === 0) {
+        alert("Wybierz co najmniej jedno wykroczenie!");
+        return;
+      }
+
+      let offensesList = [];
+      let fineMin = 0, fineMax = 0;
+      let jailMin = 0, jailMax = 0;
+      let extras = [];
+
+      selected.forEach(item => {
+        const o = offenses[item.value];
+        offensesList.push(o.name);
+        if (o.fineMin) { fineMin += o.fineMin; fineMax += o.fineMax; }
+        if (o.jailMin) { jailMin += o.jailMin; jailMax += o.jailMax; }
+        if (o.extra) extras.push(o.extra);
+      });
+
+      // Ustalenie nagłówka
+      let modalTitle = "Sugestia mandatu";
+      let summaryLabel = "Wykroczenie:";
+      if (jailMin > 0) {
+        modalTitle = "Sugestia wyroku";
+        summaryLabel = "Wyrok:";
+      }
+
+      document.getElementById("modalTitle").textContent = modalTitle;
+      document.getElementById("summaryLabel").textContent = summaryLabel;
+
+      // LISTA zarzutów
+      document.getElementById("summaryOffenses").innerHTML =
+        "<ul>" + offensesList.map(o => `<li>${o}</li>`).join("") + "</ul>";
+
+      // Składanie kary
+      let penaltyText = "";
+      if (fineMin > 0) penaltyText += `Grzywna: Od ${fineMin}$ do ${fineMax}$<br>`;
+      if (jailMin > 0) penaltyText += `Więzienie: Od ${jailMin} miesięcy do ${jailMax} miesięcy<br>`;
+      if (extras.length > 0) {
+        penaltyText += `Dodatkowe:<ul>${extras.map(e => `<li>${e}</li>`).join("")}</ul>`;
+      }
+
+      document.getElementById("summaryPenalty").innerHTML = penaltyText;
+
+      document.getElementById("resultModal").style.display = "block";
+    }
+
+    function closeModal() {
+      document.getElementById("resultModal").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
